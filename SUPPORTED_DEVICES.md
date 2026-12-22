@@ -169,6 +169,7 @@ This section is generated from the Homey manifest. It is the easiest place to ch
 | Temperature & Humidity Sensor (`temphumidsensor4`) | `TS0601` | `_TZE200_cirvgep4`<br>`_TZE200_utkemkbs`<br>`_TZE200_yjjdcqsq`<br>`_TZE204_9yapgbuv`<br>`_TZE204_cirvgep4`<br>`_TZE204_upagmta9`<br>`_TZE204_utkemkbs`<br>`_TZE204_yjjdcqsq` |
 | Temperature & Humidity Sensor (`temphumidsensor5`) | `TS0601` | `_TZE200_9yapgbuv` |
 | Temperature & Humidity Sensor (TH05Z) (`temphumidsensor_vvmbj46n`) | `TS0601` | `_TZE200_vvmbj46n` |
+| Temperature Sensor THS317 (`temperaturesensor_ths317`) | `TS0201` | `_TZE200_iq4ygaai` |
 | TH01 Temperature & Humidity Sensor (`temphumid_th01`) | `TH01` | `Zbeacon`<br>`zbeacon` |
 | Thermostatic Radiator Valve (`thermostatic_radiator_valve`) | `TS0601` | `_TZE200_7yoranx2`<br>`_TZE200_e9ba97vf`<br>`_TZE200_hue3yfsn`<br>`_TZE200_husqqvux`<br>`_TZE200_kds0pmmv`<br>`_TZE200_kly8gjlz`<br>`_TZE200_lllliz3p`<br>`_TZE200_lnbfnyxd`<br>`_TZE200_mudxchsu`<br>`_TZE200_py4cm3he`<br>`_TZE200_sur6q7ko` |
 | TRV602Z Radiator Valve (`radiator_trv602z`) | `TS0601` | `_TZE204_ltwbm23f` |
