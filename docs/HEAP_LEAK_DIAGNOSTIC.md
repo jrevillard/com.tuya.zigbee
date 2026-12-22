@@ -149,9 +149,10 @@ Résultat mesuré sur le box : **−86 % de frames** (51 → 7 req/min), heap V8
   une seule instance (17,6 Mo dans `system.get-memory-info`)
 - 33 devices Tuya : **tous `ready=true`**, dont « Chauffe eau » (`temperaturesensor_ths317`,
   driver porté depuis `mySDK3` et réenregistré dans `app.json`)
-- scripts d'analyse : `/home/jerome/bin/tuya-{probe-decode,snap-diff,prof-analyze}.py`,
-  collecteur `/home/jerome/bin/tuya-probe-collector.py`, données `/home/jerome/tuya-probe/`
-  (snapshots compressés `.gz`, `tuya-snap-diff.py` les lit directement)
+- scripts d'analyse : `~/git_projects/homey/bin/tuya-{probe-decode,snap-diff,prof-analyze}.py`,
+  collecteur `~/git_projects/homey/bin/tuya-probe-collector.py`, données
+  `~/git_projects/homey/artifacts/tuya-probe/` (snapshots compressés `.gz`,
+  `tuya-snap-diff.py` les lit directement)
 
 ## Issues remontées (2026-12-22)
 
