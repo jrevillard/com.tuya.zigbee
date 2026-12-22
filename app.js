@@ -3,6 +3,7 @@
 const Homey = require('homey');
 const { patchSdkStackCapture } = require('./lib/sdk-leak-stack-capture.js');
 const { patchDefaultResponse } = require('./lib/sdk-leak-default-response.js');
+const PATCHES = require('./lib/patch-config.js');
 
 class tuyazigbee extends Homey.App {
 	
@@ -16,8 +17,8 @@ class tuyazigbee extends Homey.App {
 		//
 		// See PATCHES_SDK_LEAK.md and
 		// https://github.com/athombv/homey-apps-sdk-issues/issues/503
-		this.log(`patched SDK clients: ${patchSdkStackCapture(this.homey)}`);
-		this.log(`patched Endpoint prototypes: ${patchDefaultResponse()}`);
+		this.log(`patched SDK clients: ${patchSdkStackCapture(this.homey, PATCHES.stackCapture)}`);
+		this.log(`patched Endpoint prototypes: ${patchDefaultResponse({ enabled: PATCHES.defaultResponse })}`);
 
 		// Register the action card for christmas lights
 		this.homey.flow.getActionCard('start_effect')
