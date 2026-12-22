@@ -6,8 +6,8 @@ const { patchDefaultResponse } = require('./lib/sdk-leak-default-response.js');
 const PATCHES = require('./lib/patch-config.js');
 
 class tuyazigbee extends Homey.App {
-	
-	onInit() {
+
+	async onInit() {
 		this.log('Tuya Zigbee app is running...');
 
 		// Work around the Apps SDK v3 retaining a ~1 KB stack trace for every request the
@@ -15,10 +15,16 @@ class tuyazigbee extends Homey.App {
 		// response. Together they cut the outgoing frame rate by ~86 %, which is what the leak
 		// scales with.
 		//
+		// The mode is a runtime setting (`sdk_leak_patch_mode`) so the two workarounds can be
+		// switched on the hub without reinstalling the app.
+		//
 		// See PATCHES_SDK_LEAK.md and
 		// https://github.com/athombv/homey-apps-sdk-issues/issues/503
-		this.log(`patched SDK clients: ${patchSdkStackCapture(this.homey, PATCHES.stackCapture)}`);
-		this.log(`patched Endpoint prototypes: ${patchDefaultResponse({ enabled: PATCHES.defaultResponse })}`);
+		const mode = await this.readPatchMode();
+		const patches = PATCHES.resolve(mode);
+		this.log(`patch mode: ${mode}`);
+		this.log(`patched SDK clients: ${patchSdkStackCapture(this.homey, patches.stackCapture)}`);
+		this.log(`patched Endpoint prototypes: ${patchDefaultResponse({ enabled: patches.defaultResponse })}`);
 
 		// Register the action card for christmas lights
 		this.homey.flow.getActionCard('start_effect')
@@ -43,7 +49,22 @@ class tuyazigbee extends Homey.App {
 		});
 
 	}
-	
+
+	/**
+	 * Reads the runtime switch for the two leak workarounds.
+	 * The setting is optional: if it cannot be read, both workarounds stay enabled.
+	 *
+	 * @returns {Promise<string>} off | stack | default | all
+	 */
+	async readPatchMode() {
+		try {
+			return (await this.homey.settings.get('sdk_leak_patch_mode')) || 'all';
+		} catch (err) {
+			this.log(`patch mode unreadable (${err && err.message}), falling back to 'all'`);
+			return 'all';
+		}
+	}
+
 }
 
 module.exports = tuyazigbee;
