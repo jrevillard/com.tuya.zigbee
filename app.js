@@ -1,11 +1,23 @@
 'use strict';
 
 const Homey = require('homey');
+const { patchSdkStackCapture } = require('./lib/sdk-leak-stack-capture.js');
+const { patchDefaultResponse } = require('./lib/sdk-leak-default-response.js');
 
 class tuyazigbee extends Homey.App {
 	
 	onInit() {
 		this.log('Tuya Zigbee app is running...');
+
+		// Work around the Apps SDK v3 retaining a ~1 KB stack trace for every request the
+		// platform never answers, and stop answering unsolicited attribute reports with a default
+		// response. Together they cut the outgoing frame rate by ~86 %, which is what the leak
+		// scales with.
+		//
+		// See PATCHES_SDK_LEAK.md and
+		// https://github.com/athombv/homey-apps-sdk-issues/issues/503
+		this.log(`patched SDK clients: ${patchSdkStackCapture(this.homey)}`);
+		this.log(`patched Endpoint prototypes: ${patchDefaultResponse()}`);
 
 		// Register the action card for christmas lights
 		this.homey.flow.getActionCard('start_effect')
