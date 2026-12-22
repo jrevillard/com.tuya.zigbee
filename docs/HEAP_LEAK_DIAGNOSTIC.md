@@ -109,12 +109,12 @@ Zigbee. `com.frient` (21 devices Zigbee) émet peu ; le débit de `sendFrame` de
 
 ## Correctifs possibles
 
-### A. Côté app (rapide,.reduce la fuite de ~75 %)
+### A. Côté app (rapide, réduit la fuite de ~75 %)
 
 `drivers/sirentemphumidsensor/device.js` : ne pas réarmer `queryAll()` en boucle.
 Testé : 74 → 17-20 `sendFrame/min`, pending 47-68 au lieu de 79+.
 
-### B. Ne pas répondre aux framesreceived (coupe la source du defaultResponse)
+### B. Ne pas répondre aux frames reçues (coupe la source du defaultResponse)
 
 `zigbee-clusters` `Endpoint.handleFrame` : ne pas envoyer de `defaultResponse` quand la
 commande n'exige pas de réponse (`frame.cmdId` en read/response → `disableDefaultResponse`).
@@ -131,15 +131,27 @@ en broadcast). C'est un bug Athom, à remonter (issue #301 du repo upstream ou s
 Restaurer le build store (fait) et surveiller : le box tuera l'app à ~10 h d'uptime.
 Un `homey app restart` périodique évite le crash mais pas la fuite.
 
-## État du box
+## Correctif retenu
 
-- app **store** 0.4.1 réinstallée, `running`/`ready`, 19 apps
-- 33 devices Tuya : 32 `ready=true`, 1 (`temperaturesensor_ths317`) `ready=null`
-  (driver inexistant dans le build store — laissé intact, conformément à la demande)
-- code de debug : `/home/jerome/git_projects/homey/tuya-debug/app.js` (à `git checkout`),
-  driver `sirentemphumidsensor/device.js` restauré à l'identique
+Le correctif C (SDK Athom) n'étant pas livrable depuis l'app, le build **0.4.4 patché** combine
+deux contournements à l'exécution (voir `PATCHES_SDK_LEAK.md`) :
+
+- `lib/sdk-leak-stack-capture.js` — réduit la trace de pile capturée par `HomeyClient.emit()`
+  (octets retenus par requête sans réponse : 4,01 Ko → 3,06 Ko, −24 %) ;
+- `lib/sdk-leak-default-response.js` — ne répond plus en `defaultResponse` aux `reportAttributes`
+  globaux, ce qui supprime la majorité des frames inutiles.
+
+Résultat mesuré sur le box : **−86 % de frames** (51 → 7 req/min), heap V8 plat.
+
+## État final du box
+
+- app `com.tuya.zigbee` **0.4.4 patchée**, `origin: devkit_install`, `running`, 19 apps,
+  une seule instance (17,6 Mo dans `system.get-memory-info`)
+- 33 devices Tuya : **tous `ready=true`**, dont « Chauffe eau » (`temperaturesensor_ths317`,
+  driver porté depuis `mySDK3` et réenregistré dans `app.json`)
 - scripts d'analyse : `/home/jerome/bin/tuya-{probe-decode,snap-diff,prof-analyze}.py`,
   collecteur `/home/jerome/bin/tuya-probe-collector.py`, données `/home/jerome/tuya-probe/`
+  (snapshots compressés `.gz`, `tuya-snap-diff.py` les lit directement)
 
 ## Issues remontées (2026-12-22)
 
@@ -156,4 +168,4 @@ smart plugs, CPU/température — sujet différent, non dupliqué).
 
 Le SDK `homey-apps-sdk-v3` et le manager Homey ne sont pas publics → pas d'issue GitHub possible
 pour le correctif racine. Rapport prêt à envoyer au support Athom :
-`/tmp/ATHOM_SUPPORT_REPORT.md`.
+[`docs/ATHOM_SUPPORT_REPORT.md`](ATHOM_SUPPORT_REPORT.md).
