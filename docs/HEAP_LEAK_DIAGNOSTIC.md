@@ -154,6 +154,29 @@ Résultat mesuré sur le box : **−86 % de frames** (51 → 7 req/min), heap V8
   `~/git_projects/homey/artifacts/tuya-probe/` (snapshots compressés `.gz`,
   `tuya-snap-diff.py` les lit directement)
 
+## Incident réseau du 22/12/2026 (à ne pas reproduire)
+
+`POST /api/manager/zigbee/command {"command":"reset"}` **réinitialise le réseau Zigbee** (nouveau
+panId), il ne redémarre pas seulement le stack. Les devices doivent alors ré-appairer.
+
+Pire : après un second reset suivi d'une restauration de backup, **le stack Zigbee de la
+plateforme reste bloqué** :
+
+- les commandes ne repartent plus (`PUT /device/:id/capability/onoff` pend 30 s, timeout) ;
+- les sensors « morts » ne remontent plus (le device est vivant, la trame n'est pas traitée) ;
+- les contacts Frient alternent `False → True` toutes les 300 s, l'app Frient écrivant la valeur
+  lue par sa interrogation périodique.
+
+**Un cold boot (débrancher/rebrancher le box) purge l'état** : commandes OK en 8 s, valeurs des
+contacts correctes, sensors muets repartis sans ré-appairage. Le correctif est donc d'établir un
+réseau propre, pas de ré-appairer les devices.
+
+Conséquence sur le diagnostic : l'alternance des contacts Frient et les sensors « morts » étaient
+des **symptômes du stack bloqué**, pas un bug de l'app Frient ni du firmware des devices.
+Les patchs de fuite mémoire sont hors de cause pour ces symptômes : reproduits en mode `off`
+(aucun patch) et sur un process applicatif distinct de celui de `com.frient`.
+
+
 ## Issues remontées (2026-12-22)
 
 | Repo | Issue | Sujet |
