@@ -156,6 +156,11 @@ Résultat mesuré sur le box : **−86 % de frames** (51 → 7 req/min), heap V8
 
 ## Incident réseau du 22/12/2026 (à ne pas reproduire)
 
+> **DANGER — ne jamais réinitialiser le mesh Zigbee de la box.**
+> `POST /api/manager/zigbee/command {"command":"reset"}` **réinitialise le réseau** (nouveau panId) :
+> tous les devices doivent être ré-appairés à la main. En cas de problème radio, la seule
+> manipulation acceptable est un **cold boot** (débrancher/rebrancher le box).
+
 `POST /api/manager/zigbee/command {"command":"reset"}` **réinitialise le réseau Zigbee** (nouveau
 panId), il ne redémarre pas seulement le stack. Les devices doivent alors ré-appairer.
 
